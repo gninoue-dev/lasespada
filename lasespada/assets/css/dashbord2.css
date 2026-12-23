@@ -606,3 +606,7 @@
    }
 
    
+/* Tableau de bord : blocs les uns sous les autres */
+.content-area { flex-direction: column; overflow-y: auto; }
+.content-area .stat-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); flex: none; }
+.content-area > div { flex: none; width: 100%; box-sizing: border-box; overflow-x: auto; }

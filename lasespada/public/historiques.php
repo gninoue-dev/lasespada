@@ -4,19 +4,15 @@
 //  Accessible uniquement aux utilisateurs connectés
 // ══════════════════════════════════════════════════════
 
-session_start();
+require_once "../includes/session.php";
+require_once "../includes/functions.php";
 require_once "../config/database.php";
-
-// Vérifier si l'utilisateur est connecté
-if (!isset($_SESSION["user_id"])) {
-    header("Location: connexion.php");
-    exit;
-}
+requireUser();
 
 $user_id = $_SESSION["user_id"];
 
 // 🔹 Récupérer les sinistres de l'utilisateur
-$stmt = $pdo->prepare("SELECT date_sinistre, type_sinistre, score_sinistre, statut 
+$stmt = $pdo->prepare("SELECT date_sinistre, type_sinistre, score_sinistre, decision 
                        FROM sinistres 
                        WHERE utilisateur_id = :id 
                        ORDER BY date_sinistre DESC");
@@ -28,24 +24,13 @@ $sinistres = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Mes sinistres</title>
     <link rel="stylesheet" href="../assets/css/historique.css">
-    <script src="../assets/js/historique.js" defer></script>
   <link rel="stylesheet" href="../assets/css/animations.css">
 </head>
-<body>
-    
-
 <body class="large-screen">
   <div class="wrap">
-    <div class="btn-toolbar buttons">
-      <div class="btn-group">
-    
-      </div>
-      <div class="btn-group">
-    
-      </div>
-    </div>
+    <p style="margin:16px 0"><a href="dashbord.php">← Retour au tableau de bord</a></p>
     <div class="table-wrapper">
       <table class="table-responsive card-list-table">
         <thead>
@@ -53,8 +38,8 @@ $sinistres = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <th>DATES</th>
             <th>TYPES</th>
             <th>SCORES</th>
-            <th>niveaux de risques</th>
-            <th>Status</th>
+            <th>Niveau de risque</th>
+            <th>Décision</th>
           </tr>
         </thead>
         <tbody>
@@ -65,18 +50,18 @@ $sinistres = $stmt->fetchAll(PDO::FETCH_ASSOC);
               <td data-title="SCORES"><?= $s["score_sinistre"] ?></td>
               <td data-title="niveaux de risques">
                 <?php
-                  if ($s["score_sinistre"] >= 80) echo "Élevé";
+                  if ($s["score_sinistre"] >= 70) echo "Élevé";
                   elseif ($s["score_sinistre"] >= 40) echo "Moyen";
                   else echo "Faible";
                 ?>
               </td>
-              <td data-title="Status"><?= htmlspecialchars($s["statut"]) ?></td>
+              <td data-title="Décision"><?= badgeStatut($s["decision"]) ?></td>
             </tr>
           <?php endforeach; ?>
+          <?php if (!$sinistres): ?><tr><td colspan="5">Aucun sinistre déclaré.</td></tr><?php endif; ?>
         </tbody>
       </table>
     </div>
   </div>
-</body>
 </body>
 </html>

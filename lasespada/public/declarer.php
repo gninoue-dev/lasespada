@@ -6,9 +6,10 @@
 require_once "../includes/session.php";
 require_once "../config/database.php";
 require_once "../includes/functions.php";
+require_once "../scoring/scoring.php";
 
 // Redirige si non connecté
-requireLogin();
+requireUser();
 
 // Récupère l'utilisateur connecté
 $utilisateur_id = $_SESSION["user_id"];
@@ -21,6 +22,7 @@ $type_message = "";
 //  TRAITEMENT DU FORMULAIRE
 // ══════════════════════════════════════════════════════
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+  csrfVerifier();
 
   // --- 1. Récupération & nettoyage ---
   $type_sinistre = trim($_POST["type_sinistre"] ?? "");
@@ -134,54 +136,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   // ══════════════════════════════════════════════════════
   if (empty($erreurs)) {
 
-    $score = 0;
-
-    // Montant élevé
-    if (!empty($montant_estime)) {
-      if ($montant_estime > 5000000)
-        $score += 30;
-      elseif ($montant_estime > 2000000)
-        $score += 15;
-    }
-
-    // Déclaration le même jour que l'accident → suspect
-    if (!empty($date_sinistre) && !empty($date_declaration)) {
-      $diff_jours = (strtotime($date_declaration) - strtotime($date_sinistre)) / 86400;
-      if ($diff_jours < 1)
-        $score += 20;
-    }
-
-    // Pas de rapport de police
-    if (!$rapport["succes"])
-      $score += 10;
-
-    // Pas de témoins
-    if ($temoins === "Non" || empty($temoins))
-      $score += 10;
-
-    // Même IP qu'un autre utilisateur
     $ip_actuelle = getIP();
     $stmt_ip = $pdo->prepare("SELECT COUNT(*) FROM utilisateurs WHERE adresse_ip = ? AND id != ?");
     $stmt_ip->execute([$ip_actuelle, $utilisateur_id]);
-    if ($stmt_ip->fetchColumn() > 0)
-      $score += 25;
-
-    // Sinistres multiples du même utilisateur
     $stmt_nb = $pdo->prepare("SELECT COUNT(*) FROM sinistres WHERE utilisateur_id = ?");
     $stmt_nb->execute([$utilisateur_id]);
-    $nb_sinistres = (int) $stmt_nb->fetchColumn();
-    if ($nb_sinistres >= 3)
-      $score += 30;
-    elseif ($nb_sinistres >= 1)
-      $score += 15;
+    $date_photo = datePhoto($preuve["chemin"], $preuve["type"]);
 
-    // Statut final
-    if ($score >= 70)
-      $statut = "frauduleux";
-    elseif ($score >= 40)
-      $statut = "douteux";
-    else
-      $statut = "normal";
+    $evaluation = evaluerSinistre([
+      "montant" => (float) $montant_estime,
+      "date_sinistre" => $date_sinistre,
+      "date_declaration" => $date_declaration,
+      "rapport_police" => $rapport["succes"],
+      "temoins" => $temoins === "Oui",
+      "ip_partagee" => $stmt_ip->fetchColumn() > 0,
+      "nb_sinistres" => (int) $stmt_nb->fetchColumn(),
+      "date_photo" => $date_photo,
+    ]);
+    $score = $evaluation["score"];
+    $statut = $evaluation["statut"];
 
     // ══════════════════════════════════════════════════════
     //  INSERTION EN BASE
@@ -193,10 +166,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       $stmt = $pdo->prepare("
                 INSERT INTO sinistres
                     (utilisateur_id, type_sinistre, date_sinistre, date_declaration,
-                     description, montant_estime, localisation, score_sinistre, statut)
+                     description, montant_estime, localisation, score_sinistre, statut, raisons)
                 VALUES
                     (:utilisateur_id, :type_sinistre, :date_sinistre, NOW(),
-                     :description, :montant_estime, :localisation, :score_sinistre, :statut)
+                     :description, :montant_estime, :localisation, :score_sinistre, :statut, :raisons)
             ");
       $stmt->execute([
         ":utilisateur_id" => $utilisateur_id,
@@ -207,12 +180,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         ":localisation" => $localisation,
         ":score_sinistre" => $score,
         ":statut" => $statut,
+        ":raisons" => json_encode($evaluation["raisons"], JSON_UNESCAPED_UNICODE),
       ]);
       $sinistre_id = $pdo->lastInsertId();
 
       // 2. Preuves
-      $sql_preuve = "INSERT INTO preuves (sinistre_id, nom_fichier, chemin_fichier, type_fichier)
-                           VALUES (:sinistre_id, :nom, :chemin, :type)";
+      $sql_preuve = "INSERT INTO preuves (sinistre_id, nom_fichier, chemin_fichier, type_fichier, date_exif)
+                           VALUES (:sinistre_id, :nom, :chemin, :type, :exif)";
 
       if ($preuve["succes"]) {
         $pdo->prepare($sql_preuve)->execute([
@@ -220,6 +194,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
           ":nom" => $preuve["nom"],
           ":chemin" => $preuve["chemin"],
           ":type" => $preuve["type"],
+          ":exif" => $date_photo,
         ]);
       }
       if ($rapport["succes"]) {
@@ -228,11 +203,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
           ":nom" => $rapport["nom"],
           ":chemin" => $rapport["chemin"],
           ":type" => $rapport["type"],
+          ":exif" => null,
         ]);
       }
 
       // 3. Mise à jour score & IP utilisateur
-      $pdo->prepare("UPDATE utilisateurs SET score_global = score_global + ?, adresse_ip = ? WHERE id = ?")
+      $pdo->prepare("UPDATE utilisateurs SET score_global = LEAST(100, GREATEST(score_global, ?)), adresse_ip = ? WHERE id = ?")
         ->execute([$score, $ip_actuelle, $utilisateur_id]);
 
       // 4. Mise à jour statut utilisateur
@@ -260,12 +236,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } catch (PDOException $e) {
       $pdo->rollBack();
-      $message = "Erreur lors de l'enregistrement : " . $e->getMessage();
+      error_log("Lasespada, déclaration : " . $e->getMessage());
+      $message = "L'enregistrement a échoué. Réessayez dans un instant.";
       $type_message = "erreur";
     }
 
   } else {
-    $message = implode("<br>• ", $erreurs);
+    $message = implode("<br>• ", array_map("htmlspecialchars", $erreurs));
     $type_message = "erreur";
   }
 }
@@ -311,6 +288,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   <?php endif; ?>
 
   <form id="rendered-form" method="POST" action="" enctype="multipart/form-data">
+    <?= csrfChamp() ?>
     <div class="rendered-form">
 
       <!-- Que s'est-il passé -->

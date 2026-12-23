@@ -52,6 +52,8 @@ CREATE TABLE sinistres (
     localisation        VARCHAR(200),
     score_sinistre      INT DEFAULT 0,            -- score calculé automatiquement
     statut              ENUM('normal','douteux','frauduleux') DEFAULT 'normal',
+    raisons             TEXT,                     -- raisons du score (JSON)
+    decision            ENUM('en_attente','validé','rejeté') NOT NULL DEFAULT 'en_attente', -- choix de l'administrateur
     commentaire_admin   TEXT,
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
 );
@@ -94,16 +96,16 @@ CREATE TABLE alertes (
 -- DONNÉES DE TEST
 -- ============================================
 
--- Admin par défaut (mot de passe : admin123 -- à hasher en PHP en prod)
+-- Admin par défaut de démonstration (mot de passe : admin123). À changer avant une vraie mise en ligne.
 INSERT INTO administrateurs (nom, email, mot_de_passe, role)
-VALUES ('Super Admin', 'admin@fraude.ci', '$2y$10$exampleHashedPasswordHere', 'super_admin');
+VALUES ('Super Admin', 'admin@fraude.ci', '$2y$10$HEB5erIWPYHwbXqsDH2eduo3qb9HjdJqMst0gwZxV2dp3tisPKeDG', 'super_admin');
 
--- Utilisateurs de test
+-- Utilisateurs de test (mot de passe : test1234)
 INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, telephone, adresse_ip)
 VALUES
-    ('Koné', 'Mamadou', 'mamadou@test.ci', '$2y$10$hash1', '0701000001', '192.168.1.10'),
-    ('Traoré', 'Aïcha', 'aicha@test.ci', '$2y$10$hash2', '0702000002', '192.168.1.11'),
-    ('Bamba', 'Seydou', 'seydou@test.ci', '$2y$10$hash3', '0703000003', '192.168.1.10'); -- même IP = suspect
+    ('Koné', 'Mamadou', 'mamadou@test.ci', '$2y$10$fz1nBPnlDdEc9Zg1g9C.SejbD4Ss.1FxQI7cFkDMAQFPFjK23Agoy', '0701000001', '192.168.1.10'),
+    ('Traoré', 'Aïcha', 'aicha@test.ci', '$2y$10$lQAvWR45cneWQ40QvQgkHeytqj2K3cEtsoaVMzjfZ0G2vd71skyu6', '0702000002', '192.168.1.11'),
+    ('Bamba', 'Seydou', 'seydou@test.ci', '$2y$10$e.UG9vBtiiw9f6vhbjELne/sUn34y33c8SZM476mKlxG1UND2dN62', '0703000003', '192.168.1.10'); -- même IP = suspect
 
 -- Sinistres de test
 INSERT INTO sinistres (utilisateur_id, type_sinistre, date_sinistre, description, montant_estime, localisation, score_sinistre, statut)
@@ -111,3 +113,9 @@ VALUES
     (1, 'Accident automobile', '2026-04-20', 'Collision sur l autoroute du nord, véhicule détruit', 3500000, 'Abidjan, Autoroute du Nord', 45, 'douteux'),
     (2, 'Vol de moto',         '2026-04-28', 'Moto disparue devant le marché, urgent besoin remboursement', 1200000, 'Adjamé, Marché', 70, 'douteux'),
     (3, 'Incendie domicile',   '2026-05-01', 'Incendie dans la nuit, tout détruit rapidement', 8000000, 'Yopougon', 95, 'frauduleux');
+
+UPDATE utilisateurs SET score_global = 45, statut = 'douteux' WHERE id = 1;
+UPDATE utilisateurs SET score_global = 70, statut = 'douteux' WHERE id = 2;
+UPDATE utilisateurs SET score_global = 95, statut = 'frauduleux' WHERE id = 3;
+INSERT INTO alertes (sinistre_id, utilisateur_id, type_alerte, score_declencheur, message)
+VALUES (3, 3, 'fraude_probable', 95, 'Sinistre #3, score de fraude : 95.');

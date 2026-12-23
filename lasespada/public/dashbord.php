@@ -1,11 +1,7 @@
 <?php
-session_start();
+require_once "../includes/session.php";
 require_once "../config/database.php";
-
-if (!isset($_SESSION["user_id"])) {
-    header("Location: connexion.php");
-    exit;
-}
+requireUser();
 
 $user_id = $_SESSION["user_id"];
 
@@ -56,24 +52,23 @@ $details = $stmt->fetchAll(PDO::FETCH_ASSOC);
   <header class="topbar">
     <div class="brand">
       <div class="logo">
-        <span class="logo-dot">
-            <img src="../assets/images/user-sign-icon-front-side-removebg-preview.png" alt="">
-        </span>
+        <span class="logo-dot"></span>
         <span class="logo-word"><?= htmlspecialchars($user["nom"]) ?> <?= htmlspecialchars($user["prenom"]) ?></span>
       </div>
-      <div class="subtitle">Compte Securisée</div>
+      <div class="subtitle">Espace assuré</div>
     </div>
 
     <div class="controls">
       <div class="control">
-        <label>status du compte</label>
+        <label>Statut du compte</label>
         <p class="status"><?= htmlspecialchars($user["statut"]) ?></p>
       </div>
       <div class="control">
-        <label>historique des sinistres</label>
-        <p class="population"><?= $sinistres["derniers12mois"] ?> sinistres sur les 12 derniers mois</p>
+        <label>Historique des sinistres</label>
+        <p class="population"><?= (int) $sinistres["derniers12mois"] ?> sinistre(s) sur les 12 derniers mois</p>
       </div>
-      <a href="historiques.php"><button id="exportBtn" class="btn">voir sinistres</button></a>
+      <a href="historiques.php"><button id="exportBtn" class="btn">Voir mes sinistres</button></a>
+      <a href="logout.php"><button class="btn">Déconnexion</button></a>
     </div>
   </header>
 
@@ -82,23 +77,16 @@ $details = $stmt->fetchAll(PDO::FETCH_ASSOC);
       <div class="hero-left">
         <h1>Vue d'ensemble</h1>
         <p class="hero-note">
-          declares des sinistres en toute securité <strong>application de sevère en cas se fraude</strong>, la <strong>dynamique d'habitudes</strong> et
-          l'<strong>impact perçu</strong> — <strong>prises en charges</strong>, cotisation a jour.
+          Déclarez un sinistre en ligne et suivez son traitement. Chaque dossier est analysé, puis validé ou refusé par un agent.
         </p>
       </div>
       <div class="hero-right">
-        <div class="pill">
-          <span class="pill-dot"></span>
-          Adresse • Abidjan • Rivera
-        </div>
-        <div class="meta">
-          <div><span class="muted">Numéro d'assurée</span> <strong id="orgName">N°<?= $user_id ?></strong></div>
+                <div class="meta">
+          <div><span class="muted">Numéro d'assuré</span> <strong id="orgName">N°<?= $user_id ?></strong></div>
           <div><span class="muted">Dernière mise à jour :</span> <strong id="lastUpdate"><?= $last_update["last_update"] ?? "aucune déclaration" ?></strong></div>
         </div>
       </div>
     </section>
-
-    <section class="grid" id="kpiGrid"></section>
 
     <section class="details">
       <div class="panel">
@@ -118,7 +106,6 @@ $details = $stmt->fetchAll(PDO::FETCH_ASSOC);
           <h2>Statut du Compte</h2>
           <div class="muted"><?= htmlspecialchars($user["statut"]) ?></div>
         </div>
-        <div class="defs" id="defs"></div>
       </div>
     </section>
 

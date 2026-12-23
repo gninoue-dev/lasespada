@@ -5,7 +5,8 @@ require_once "../config/database.php";
 requireAdmin();
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["alerte_id"])) {
-  $pdo->prepare("DELETE FROM alertes WHERE id = ?")->execute([(int) $_POST["alerte_id"]]);
+  csrfVerifier();
+  $pdo->prepare("UPDATE alertes SET statut = 'resolue', traite_par = ? WHERE id = ?")->execute([$_SESSION["user_id"], (int) $_POST["alerte_id"]]);
   header("Location: gestion_alertes.php");
   exit;
 }
@@ -15,10 +16,11 @@ $alertes = $pdo->query("
     FROM alertes a
     JOIN utilisateurs u ON a.utilisateur_id = u.id
     LEFT JOIN sinistres s ON a.sinistre_id = s.id
-    ORDER BY a.id DESC
+    ORDER BY a.statut = 'resolue', a.id DESC
 ")->fetchAll();
 
 $total = count($alertes);
+$ouvertes = count(array_filter($alertes, fn($a) => $a["statut"] !== "resolue"));
 $critiques = count(array_filter($alertes, fn($a) => $a["score_declencheur"] >= 70));
 ?>
 <!DOCTYPE html>
@@ -56,7 +58,7 @@ $critiques = count(array_filter($alertes, fn($a) => $a["score_declencheur"] >= 7
       <div class="card">
         <div>Non traitées</div>
         <div class="value" style="color:#f59e0b">
-          <?= $total ?>
+          <?= $ouvertes ?>
         </div>
       </div>
     </div>
@@ -82,10 +84,12 @@ $critiques = count(array_filter($alertes, fn($a) => $a["score_declencheur"] >= 7
             <?php if ($a["sinistre_id"]): ?>
               <a href="detail_sinistre.php?id=<?= $a["sinistre_id"] ?>" class="btn view">Voir</a>
             <?php endif; ?>
-            <form method="POST" style="display:inline">
+            <?php if ($a["statut"] === "resolue"): ?><span style="color:#16a34a">Traitée</span><?php else: ?>
+            <form method="POST" style="display:inline"><?= csrfChamp() ?>
               <input type="hidden" name="alerte_id" value="<?= $a["id"] ?>">
               <button type="submit" class="btn done">Traiter</button>
             </form>
+            <?php endif; ?>
           </div>
         </div>
       <?php endforeach; ?>

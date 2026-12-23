@@ -1,22 +1,22 @@
 <?php
-session_start();
+require_once "../includes/session.php";
 require_once "../config/database.php";
 
-error_reporting(E_ALL);
-ini_set("display_errors", 1);
-
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    csrfVerifier();
 
-    $nom          = trim($_POST["nom"]);
-    $prenom       = trim($_POST["prenom"]);
-    $email        = trim($_POST["email"]);
-    $mdp          = trim($_POST["mdp"]);
-    $confirmation = trim($_POST["confirmation"]);
+    $nom          = trim($_POST["nom"] ?? "");
+    $prenom       = trim($_POST["prenom"] ?? "");
+    $email        = trim($_POST["email"] ?? "");
+    $mdp          = trim($_POST["mdp"] ?? "");
+    $confirmation = trim($_POST["confirmation"] ?? "");
 
     if (!empty($nom) && !empty($prenom) && !empty($email) && !empty($mdp) && !empty($confirmation)) {
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error = "Adresse email invalide.";
+        } elseif (strlen($mdp) < 8) {
+            $error = "Le mot de passe doit avoir au moins 8 caractères.";
         } elseif ($mdp !== $confirmation) {
             $error = "Les mots de passe ne correspondent pas.";
         } else {
@@ -42,7 +42,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     exit;
                 }
             } catch (PDOException $e) {
-                $error = "Erreur SQL : " . $e->getMessage();
+                error_log("Lasespada, inscription : " . $e->getMessage());
+                $error = "L'inscription a échoué. Réessayez dans un instant.";
             }
         }
     } else {
@@ -70,9 +71,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
                 <div class="p-6 pt-0">
                     <?php if (isset($error)): ?>
-                        <div class="bg-red-100 text-red-700 p-3 rounded-md text-sm mb-4"><?= $error ?></div>
+                        <div class="bg-red-100 text-red-700 p-3 rounded-md text-sm mb-4"><?= htmlspecialchars($error) ?></div>
                     <?php endif; ?>
                     <form method="POST" action="">
+                            <?= csrfChamp() ?>
                         <div class="grid gap-4">
                             <div class="grid gap-2">
                                 <label for="nom">Nom</label>

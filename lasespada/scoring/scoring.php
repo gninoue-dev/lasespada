@@ -1,131 +1,52 @@
 <?php
-session_start();
-require_once "../config/database.php";
-
 // ══════════════════════════════════════════════════════
-//  FONCTION 1 — calculerScore()
-//  Appelée par declarer.php pour scorer un sinistre
+//  scoring/scoring.php — Score de fraude d'un sinistre
+//  Appelé par declarer.php
 // ══════════════════════════════════════════════════════
-function calculerScore(array $data): array {
 
-    $score   = 0;
+function evaluerSinistre(array $d): array
+{
     $raisons = [];
+    $ajouter = function (int $points, string $raison) use (&$raisons) {
+        $raisons[] = "$raison (+$points)";
+        return $points;
+    };
+    $score = 0;
 
-    // Montant élevé
-    if ($data["montant"] > 5000) {
-        $score += 20;
-        $raisons[] = "Montant élevé ({$data['montant']} FCFA)";
-    }
+    if ($d["montant"] > 5000000)
+        $score += $ajouter(30, "Montant supérieur à 5 000 000 FCFA");
+    elseif ($d["montant"] > 2000000)
+        $score += $ajouter(15, "Montant supérieur à 2 000 000 FCFA");
 
-    // Analyse EXIF photo
-    $exif = @exif_read_data($data["photo_path"]);
-    if (!$exif) {
-        $score += 20;
-        $raisons[] = "Photo sans métadonnées EXIF";
-    } elseif (isset($exif["DateTimeOriginal"])) {
-        $datePhoto    = strtotime($exif["DateTimeOriginal"]);
-        $dateSinistre = strtotime($data["date_sinistre"]);
-        if (abs($datePhoto - $dateSinistre) > 86400) {
-            $score += 15;
-            $raisons[] = "Date photo EXIF différente de la date sinistre";
-        }
-    }
+    if ((strtotime($d["date_declaration"]) - strtotime($d["date_sinistre"])) / 86400 < 1)
+        $score += $ajouter(20, "Déclaré le jour même");
+    if (!$d["rapport_police"])
+        $score += $ajouter(10, "Pas de rapport de police");
+    if (!$d["temoins"])
+        $score += $ajouter(10, "Pas de témoin");
+    if ($d["ip_partagee"])
+        $score += $ajouter(25, "Même adresse IP qu'un autre assuré");
 
-    // Mots-clés suspects
-    $motsCles = ['urgent', 'vite', 'immédiat', 'tout perdu', 'rapidement'];
-    foreach ($motsCles as $mot) {
-        if (stripos($data["description"], $mot) !== false) {
-            $score += 15;
-            $raisons[] = "Mot-clé suspect : \"$mot\"";
-            break;
-        }
-    }
+    if ($d["nb_sinistres"] >= 3)
+        $score += $ajouter(30, "Au moins 3 sinistres déjà déclarés");
+    elseif ($d["nb_sinistres"] >= 1)
+        $score += $ajouter(15, "Sinistre déjà déclaré auparavant");
 
-    // Heure suspecte
-    $heure = (int) date("H", strtotime($data["date_sinistre"]));
-    if ($heure >= 22 || $heure <= 6) {
-        $score += 10;
-        $raisons[] = "Sinistre déclaré la nuit ({$heure}h)";
-    }
+    // Date de prise de vue de la photo, si l'appareil l'a enregistrée
+    if ($d["date_photo"] && abs(strtotime(substr($d["date_photo"], 0, 10)) - strtotime($d["date_sinistre"])) > 86400)
+        $score += $ajouter(15, "Photo prise à une autre date que le sinistre");
 
-    // Sinistres répétés
-    if ($data["nb_sinistres_6mois"] >= 2) {
-        $score += 10;
-        $raisons[] = "Sinistres répétés ({$data['nb_sinistres_6mois']} en 6 mois)";
-    }
-
-    // IP identique
-    if (!empty($data["derniere_ip"]) && $data["ip"] === $data["derniere_ip"]) {
-        $score += 10;
-        $raisons[] = "IP identique au sinistre précédent";
-    }
-
-    // Niveau
-    if ($score <= 30) {
-        $niveau = "normal";
-    } elseif ($score <= 60) {
-        $niveau = "douteux";
-    } else {
-        $niveau = "frauduleux";
-    }
-
-    return [
-        "score"   => $score,
-        "niveau"  => $niveau,
-        "raisons" => $raisons
-    ];
+    $score = min(100, $score);
+    $statut = $score >= 70 ? "frauduleux" : ($score >= 40 ? "douteux" : "normal");
+    return ["score" => $score, "statut" => $statut, "raisons" => $raisons];
 }
 
-// ══════════════════════════════════════════════════════
-//  FONCTION 2 — Score global utilisateur
-//  Appelée via URL : scoring.php?utilisateur_id=X
-// ══════════════════════════════════════════════════════
-if (isset($_GET["utilisateur_id"])) {
-
-    $utilisateur_id = intval($_GET["utilisateur_id"]);
-
-    $stmt = $pdo->prepare("SELECT score_sinistre FROM sinistres WHERE utilisateur_id = :id");
-    $stmt->execute(["id" => $utilisateur_id]);
-    $sinistres = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    if ($sinistres) {
-
-        $score_total = 0;
-        foreach ($sinistres as $s) {
-            $score_total += intval($s["score_sinistre"]);
-        }
-
-        $score_global = round($score_total / count($sinistres));
-
-        if ($score_global < 40) {
-            $statut = "normal";
-        } elseif ($score_global < 70) {
-            $statut = "douteux";
-        } else {
-            $statut = "frauduleux";
-        }
-
-        $update = $pdo->prepare("UPDATE utilisateurs SET score_global = :score, statut = :statut WHERE id = :id");
-        $update->execute([
-            "score"  => $score_global,
-            "statut" => $statut,
-            "id"     => $utilisateur_id
-        ]);
-
-        if ($statut === "frauduleux") {
-            $alert = $pdo->prepare("
-                INSERT INTO alertes (sinistre_id, utilisateur_id, type_alerte, score_declencheur, message)
-                VALUES (NULL, :uid, 'Suspicion fraude', :score, 'Score global trop élevé')
-            ");
-            $alert->execute([
-                "uid"   => $utilisateur_id,
-                "score" => $score_global
-            ]);
-        }
-
-        echo "Score global : $score_global | Statut : $statut";
-
-    } else {
-        echo "Aucun sinistre trouvé.";
-    }
+// Date de prise de vue d'une photo JPEG, ou null
+function datePhoto(string $chemin, string $type): ?string
+{
+    if (!in_array($type, ["jpg", "jpeg"], true) || !function_exists("exif_read_data"))
+        return null;
+    $exif = @exif_read_data($chemin);
+    $date = DateTime::createFromFormat("Y:m:d H:i:s", $exif["DateTimeOriginal"] ?? "");
+    return $date ? $date->format("Y-m-d H:i:s") : null;
 }
