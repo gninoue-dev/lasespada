@@ -29,7 +29,6 @@ $derniers = $pdo->query("
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
   <link rel="stylesheet" href="../assets/css/dashbord2.css" />
-  <script src="../assets/js/dashbord2.js" defer></script>
   <link rel="stylesheet" href="../assets/css/animations.css">
 </head>
 
@@ -38,9 +37,9 @@ $derniers = $pdo->query("
     <div class="sidebar-nav">
       <div class="nav-logo"></div>
       <div class="nav-items">
-        <button class="nav-btn active" data-nav="home" title="Accueil"><i class="ti ti-home"></i></button>
-        <button class="nav-btn" data-nav="users" title="Utilisateurs"><i class="ti ti-users"></i></button>
-        <button class="nav-btn" data-nav="folders" title="Sinistres"><i class="ti ti-folder-plus"></i></button>
+        <a class="nav-btn active" href="dashbord.php" title="Accueil" aria-label="Accueil"><i class="ti ti-home"></i></a>
+        <a class="nav-btn" href="liste_sinistres.php" title="Sinistres" aria-label="Sinistres"><i class="ti ti-folder"></i></a>
+        <a class="nav-btn" href="gestion_alertes.php" title="Alertes" aria-label="Alertes"><i class="ti ti-alert-triangle"></i></a>
       </div>
     </div>
 
@@ -114,7 +113,7 @@ $derniers = $pdo->query("
                 <th style="padding:10px;text-align:left">Type</th>
                 <th style="padding:10px;text-align:left">Montant</th>
                 <th style="padding:10px;text-align:left">Score</th>
-                <th style="padding:10px;text-align:left">Statut</th>
+                <th style="padding:10px;text-align:left">Niveau</th>
                 <th style="padding:10px;text-align:left">Action</th>
               </tr>
             </thead>

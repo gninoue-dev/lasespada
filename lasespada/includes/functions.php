@@ -34,10 +34,7 @@ function clean(string $val): string {
     return htmlspecialchars(trim($val));
 }
 
-// Retourne l'IP réelle
+// Adresse IP de la connexion. X-Forwarded-For est ignoré : l'utilisateur peut l'inventer.
 function getIP(): string {
-    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        return explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0];
-    }
     return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 }

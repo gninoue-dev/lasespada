@@ -161,3 +161,8 @@ tr:hover {
     color: white;
 }
 
+
+/* Centre la page (Tailwind annulait la marge) */
+body .container { margin-left: auto; margin-right: auto; }
+.value { overflow-wrap: anywhere; }
+.table-box { overflow-x: auto; }

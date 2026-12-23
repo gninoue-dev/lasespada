@@ -1,8 +1,9 @@
 <?php
-session_start();
+require_once "../includes/session.php";
 require_once "../config/database.php";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    csrfVerifier();
 
     $email = trim($_POST["email"] ?? "");
     $password = trim($_POST["mdp"] ?? "");
@@ -107,6 +108,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             </div>
                         <?php endif; ?>
                         <form method="POST" action="" class="grid gap-4">
+                            <?= csrfChamp() ?>
                             <div class="grid gap-2">
                                 <label for="email">Email</label>
                                 <input type="email" id="email" name="email" required placeholder="nomprenom@example.com"

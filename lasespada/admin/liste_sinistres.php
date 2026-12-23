@@ -8,13 +8,13 @@ requireAdmin();
 $filtre = $_GET["filtre"] ?? "all";
 
 $filtresSQL = [
-    "pending"  => "WHERE s.statut = 'en_attente'",
-    "valid"    => "WHERE s.statut = 'validé'",
-    "refused"  => "WHERE s.statut = 'rejeté'",
-    "fraud"    => "WHERE s.niveau_fraude IN ('frauduleux','fraude probable')",
+    "pending"  => "WHERE s.decision = 'en_attente'",
+    "valid"    => "WHERE s.decision = 'validé'",
+    "refused"  => "WHERE s.decision = 'rejeté'",
+    "fraud"    => "WHERE s.statut = 'frauduleux'",
 ];
 
-$where = $filtresSQL[$filtre] ?? "";
+$where = is_string($filtre) ? $filtresSQL[$filtre] ?? "" : "";
 
 $sinistres = $pdo->query("
     SELECT s.*, u.nom, u.prenom
@@ -26,9 +26,9 @@ $sinistres = $pdo->query("
 
 // Stats
 $total     = $pdo->query("SELECT COUNT(*) FROM sinistres")->fetchColumn();
-$attente   = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE statut = 'en_attente'")->fetchColumn();
-$valides   = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE statut = 'validé'")->fetchColumn();
-$refuses   = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE statut = 'rejeté'")->fetchColumn();
+$attente   = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE decision = 'en_attente'")->fetchColumn();
+$valides   = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE decision = 'validé'")->fetchColumn();
+$refuses   = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE decision = 'rejeté'")->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -76,7 +76,7 @@ $refuses   = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE statut = 'rejeté
           <th>Montant</th>
           <th>Score</th>
           <th>Niveau</th>
-          <th>Statut</th>
+          <th>Décision</th>
           <th>Date</th>
           <th>Action</th>
         </tr>
@@ -87,10 +87,10 @@ $refuses   = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE statut = 'rejeté
           <td>#<?= $s["id"] ?></td>
           <td><?= clean($s["nom"]) ?> <?= clean($s["prenom"]) ?></td>
           <td><?= clean($s["type_sinistre"]) ?></td>
-          <td><?= number_format($s["montant"], 0, ',', ' ') ?> FCFA</td>
+          <td><?= number_format((float) $s["montant_estime"], 0, ',', ' ') ?> FCFA</td>
           <td><?= $s["score_sinistre"] ?>/100</td>
-          <td><?= badgeNiveau($s["niveau_fraude"] ?? 'normal') ?></td>
-          <td><?= badgeStatut($s["statut"]) ?></td>
+          <td><?= badgeNiveau($s["statut"]) ?></td>
+          <td><?= badgeStatut($s["decision"]) ?></td>
           <td><?= clean($s["date_sinistre"]) ?></td>
           <td>
             <a href="detail_sinistre.php?id=<?= $s["id"] ?>" class="view-btn">Voir</a>
