@@ -1,4 +1,4 @@
-/* CSS de base */
+/* la base de la page */
 * {
     box-sizing: border-box;
 }
@@ -7,7 +7,7 @@ html {
     background-color: #0D0221;
 }
 
-/* CSS du formulaire */
+/* le formulaire */
 div.rendered-form {
     background-color: #261447;
     color: #FFFFFF;
@@ -22,13 +22,13 @@ div.form-group {
     border-radius: 20px;
 }
 
-/* Étoile */
+/* l'étoile des champs obligatoires */
 span.formbuilder-required {
     color: #FD1D53;
     font-weight: bold;
 }
 
-/* CSS des champs */
+/* les champs */
 .form-control {
     width: 98%;
     outline: none;
@@ -64,10 +64,10 @@ span.formbuilder-required {
     background-color: #fbb6b6;
 }
 
-/* CSS du bouton */
+/* le bouton */
 .btn_submit {
     cursor: pointer;
-    /* ajout de pointer pour utilisabilité */
+    /* la petite main au passage de la souris, pour qu'on comprenne que ça se clique */
     width: 98%;
     background-color: #D40078;
     color: white;
@@ -86,7 +86,7 @@ span.formbuilder-required {
     background-color: #ac4c11;
 }
 
-/* Exemple EXPERTS */
+/* les cases à cocher */
 
 input[type=checkbox] {
     -moz-appearance: none;

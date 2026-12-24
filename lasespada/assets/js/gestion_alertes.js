@@ -1,6 +1,4 @@
-/* =========================
-   FILTRES ALERTES
-========================= */
+/* filtrer les alertes */
 
 const buttons = document.querySelectorAll(".filter-btn");
 const alerts = document.querySelectorAll(".alert");
@@ -22,18 +20,13 @@ buttons.forEach((btn) => {
   });
 });
 
-/* =========================
-   VOIR SINISTRE
-========================= */
+/* ouvrir le sinistre de l'alerte */
 
 function goSinistre(id) {
-  // lien vers ton module sinistre existant
   window.location.href = "detail_sinistres.php?id=" + id;
 }
 
-/* =========================
-   MARQUER COMME TRAITÉ
-========================= */
+/* marquer une alerte comme traitée */
 
 function markDone(btn) {
   let alert = btn.closest(".alert");
@@ -42,20 +35,15 @@ function markDone(btn) {
   alert.querySelector(".alert-text").innerHTML += " ✔ traité";
 }
 
-/* =========================
-   SUPPRIMER / IGNORER
-========================= */
+/* ignorer une alerte */
 
 function removeAlert(btn) {
   let alert = btn.closest(".alert");
   alert.remove();
 }
 
-/* =========================
-   SIMULATION TEMPS RÉEL
-========================= */
+/* on fait semblant de recevoir une alerte en direct */
 
-// Exemple : nouvelle alerte automatique
 setTimeout(() => {
   let list = document.getElementById("alertList");
 

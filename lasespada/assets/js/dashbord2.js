@@ -164,17 +164,17 @@
       </div>`).join('');
   }
 
-  // Recherche
+  // la recherche
   document.getElementById('search-input').addEventListener('input', e => renderClientList(e.target.value));
 
-  // Bouton suspendre / réactiver
+  // suspendre ou réactiver un client
   document.getElementById('btn-suspend').addEventListener('click', () => {
     selectedClient.status = selectedClient.status === 'suspendu' ? 'actif' : 'suspendu';
     renderDetail();
     renderClientList(document.getElementById('search-input').value);
   });
 
-  // Onglets utilisateur
+  // les onglets d'un client
   document.querySelectorAll('.user-tab').forEach(t => {
     t.addEventListener('click', () => {
       document.querySelectorAll('.user-tab').forEach(x => x.classList.remove('active'));
@@ -184,7 +184,7 @@
     });
   });
 
-  // Onglets topbar
+  // les onglets du haut
   const pageMap = { cotisations: 'page-cotisations', utilisateurs: 'page-utilisateurs', echange: 'page-echange', statistiques: 'page-statistiques' };
   document.querySelectorAll('.tab').forEach(t => {
     t.addEventListener('click', () => {
@@ -202,7 +202,7 @@
     });
   });
 
-  // Nav latérale
+  // le menu de gauche
   const navPageMap = { home: 'page-home', users: 'page-utilisateurs', folders: 'page-folders', apps: 'page-apps' };
   document.querySelectorAll('.nav-btn').forEach(b => {
     b.addEventListener('click', () => {
@@ -224,6 +224,6 @@
     });
   });
 
-  // Init
+  // au chargement de la page
   renderClientList();
   renderDetail();

@@ -1,8 +1,5 @@
 <?php
-// ══════════════════════════════════════════════════════
-//  public/historiques.php — Historique des sinistres
-//  Accessible uniquement aux utilisateurs connectés
-// ══════════════════════════════════════════════════════
+// Ce code permet à l'assuré de retrouver tous ses sinistres. Il faut être connecté.
 
 require_once "../includes/session.php";
 require_once "../includes/functions.php";
@@ -11,7 +8,7 @@ requireUser();
 
 $user_id = $_SESSION["user_id"];
 
-// 🔹 Récupérer les sinistres de l'utilisateur
+// seulement les siens
 $stmt = $pdo->prepare("SELECT date_sinistre, type_sinistre, score_sinistre, decision 
                        FROM sinistres 
                        WHERE utilisateur_id = :id 

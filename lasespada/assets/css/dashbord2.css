@@ -19,7 +19,7 @@
        overflow: hidden;
    }
 
-   /* Sidebar nav */
+   /* le menu de gauche */
    .sidebar-nav {
        width: 64px;
        background: #fff;
@@ -78,7 +78,7 @@
        font-size: 20px;
    }
 
-   /* Main */
+   /* la partie principale */
    .main {
        flex: 1;
        display: flex;
@@ -86,7 +86,7 @@
        overflow: hidden;
    }
 
-   /* Topbar */
+   /* la barre du haut */
    .topbar {
        height: 56px;
        background: #fff;
@@ -170,14 +170,14 @@
        border: 1.5px solid #fff;
    }
 
-   /* Content area */
+   /* la zone du contenu */
    .content-area {
        flex: 1;
        display: flex;
        overflow: hidden;
    }
 
-   /* Left panel */
+   /* le panneau de gauche */
    .left-panel {
        width: 220px;
        border-right: 1px solid #e5e7eb;
@@ -306,7 +306,7 @@
        color: #6b7280;
    }
 
-   /* Main view */
+   /* la vue ouverte */
    .main-view {
        flex: 1;
        display: flex;
@@ -393,7 +393,7 @@
        border-bottom: 2px solid #3B82F6;
    }
 
-   /* View content */
+   /* ce qu'il y a dedans */
    .view-content {
        flex: 1;
        overflow-y: auto;
@@ -434,7 +434,7 @@
        color: #9ca3af;
    }
 
-   /* Table */
+   /* les tableaux */
    table {
        width: 100%;
        border-collapse: collapse;
@@ -464,7 +464,7 @@
        color: #22C55E;
    }
 
-   /* Stat cards */
+   /* les cartes de chiffres */
    .stat-grid {
        display: grid;
        grid-template-columns: repeat(3, 1fr);
@@ -489,7 +489,7 @@
        font-weight: 500;
    }
 
-   /* Transfers */
+   /* les virements */
    .transfer-item {
        display: flex;
        align-items: center;
@@ -504,7 +504,7 @@
        margin-top: 2px;
    }
 
-   /* Budget bars */
+   /* les barres de budget */
    .budget-bar-wrap {
        margin-bottom: 16px;
    }
@@ -530,7 +530,7 @@
        transition: width .4s;
    }
 
-   /* Notifications */
+   /* les notifications */
    .notif-item {
        display: flex;
        gap: 12px;
@@ -574,7 +574,7 @@
        color: #6b7280;
    }
 
-   /* Empty state */
+   /* quand il n'y a rien à afficher */
    .empty-state {
        text-align: center;
        padding: 48px 24px;
@@ -587,7 +587,7 @@
        display: block;
    }
 
-   /* Page sections */
+   /* les pages, on en montre une à la fois */
    .page-section {
        display: none;
        padding: 24px;
@@ -606,7 +606,7 @@
    }
 
    
-/* Tableau de bord : blocs les uns sous les autres */
+/* sur le tableau de bord les blocs vont les uns sous les autres */
 .content-area { flex-direction: column; overflow-y: auto; }
 .content-area .stat-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); flex: none; }
 .content-area > div { flex: none; width: 100%; box-sizing: border-box; overflow-x: auto; }

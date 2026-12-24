@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Joue le parcours complet sur une base neuve (fraude.sql importé).
-Usage : python3 tests/parcours.py http://127.0.0.1:8091/"""
+"""Ce code permet de tester le site du début à la fin, sur une base neuve (fraude.sql importé).
+Pour lancer : python3 tests/parcours.py http://127.0.0.1:8091/
+"""
 import datetime, http.cookiejar, re, struct, sys, time, urllib.error, urllib.parse, urllib.request, zlib
 URL = sys.argv[1]; bilan = [0, 0]
 def verifier(nom, ok):

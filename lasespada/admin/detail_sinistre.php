@@ -11,7 +11,7 @@ if (!$id) {
     exit;
 }
 
-// Décision de l'administrateur
+// quand l'administrateur valide ou refuse le dossier
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["decision"])) {
     csrfVerifier();
     $decisions = ['validé', 'rejeté', 'en_attente'];
@@ -23,7 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["decision"])) {
     exit;
 }
 
-// Récupération sinistre + utilisateur
+// on récupère le sinistre avec la personne qui l'a déclaré
 $stmt = $pdo->prepare("
     SELECT s.*, u.nom, u.prenom, u.email, u.score_global, u.statut as statut_compte
     FROM sinistres s

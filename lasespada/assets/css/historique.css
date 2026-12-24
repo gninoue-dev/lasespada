@@ -1,7 +1,5 @@
 
-/* =========================
-   GLOBAL
-========================= */
+/* la base de la page */
 
 * {
     margin: 0;
@@ -15,9 +13,6 @@ body {
     color: #111827;
 }
 
-/* =========================
-   CONTAINER
-========================= */
 
 .container {
     width: 95%;
@@ -26,9 +21,7 @@ body {
     padding: 30px 0;
 }
 
-/* =========================
-   HEADER
-========================= */
+/* le haut de la page */
 
 .header {
     display: flex;
@@ -47,9 +40,7 @@ body {
     margin-top: 5px;
 }
 
-/* =========================
-   ACTIONS
-========================= */
+/* les boutons */
 
 .actions {
     display: flex;
@@ -83,9 +74,7 @@ body {
     background: #f9fafb;
 }
 
-/* =========================
-   STATS
-========================= */
+/* les chiffres */
 
 .stats {
     display: grid;
@@ -111,9 +100,7 @@ body {
     font-weight: 700;
 }
 
-/* =========================
-   TABLE
-========================= */
+/* le tableau des sinistres */
 
 .table-wrapper {
     background: white;
@@ -153,9 +140,7 @@ tr:hover {
     background: #f9fafb;
 }
 
-/* =========================
-   BADGES
-========================= */
+/* les étiquettes de couleur */
 
 .badge {
     padding: 6px 12px;
@@ -179,9 +164,7 @@ tr:hover {
     color: #991b1b;
 }
 
-/* =========================
-   STATUS
-========================= */
+/* le statut */
 
 .status {
     padding: 6px 12px;
@@ -205,9 +188,7 @@ tr:hover {
     color: #991b1b;
 }
 
-/* =========================
-   EMPTY
-========================= */
+/* quand il n'y a encore aucun sinistre */
 
 .empty {
     text-align: center;
@@ -215,9 +196,7 @@ tr:hover {
     color: #6b7280;
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* sur téléphone */
 
 @media(max-width:900px) {
 

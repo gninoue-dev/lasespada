@@ -4,14 +4,14 @@ require_once "../includes/functions.php";
 require_once "../config/database.php";
 requireAdmin();
 
-// Stats globales
+// les chiffres du haut de la page
 $totalUsers = $pdo->query("SELECT COUNT(*) FROM utilisateurs")->fetchColumn();
 $totalSinistres = $pdo->query("SELECT COUNT(*) FROM sinistres")->fetchColumn();
 $frauduleux = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE statut = 'frauduleux'")->fetchColumn();
 $douteux = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE statut = 'douteux'")->fetchColumn();
 $alertes = $pdo->query("SELECT COUNT(*) FROM alertes WHERE statut = 'en_attente'")->fetchColumn();
 
-// 5 derniers sinistres
+// les 5 derniers sinistres déclarés
 $derniers = $pdo->query("
     SELECT s.*, u.nom, u.prenom
     FROM sinistres s

@@ -1,8 +1,6 @@
 <?php
-// ══════════════════════════════════════════════════════
-//  config/database.php — Connexion PDO
-//  Réglable avec LASESPADA_DB_HOST, _NAME, _USER et _PASS
-// ══════════════════════════════════════════════════════
+/* Ce code permet de se connecter à la base, du coup on a utilisé PDO.
+   On peut changer les accès avec LASESPADA_DB_HOST, _NAME, _USER et _PASS, sans toucher au code. */
 
 try {
     $pdo = new PDO(

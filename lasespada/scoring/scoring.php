@@ -1,8 +1,5 @@
 <?php
-// ══════════════════════════════════════════════════════
-//  scoring/scoring.php — Score de fraude d'un sinistre
-//  Appelé par declarer.php
-// ══════════════════════════════════════════════════════
+// Ce code permet de donner un score de fraude à un sinistre. C'est declarer.php qui l'appelle.
 
 function evaluerSinistre(array $d): array
 {
@@ -32,7 +29,7 @@ function evaluerSinistre(array $d): array
     elseif ($d["nb_sinistres"] >= 1)
         $score += $ajouter(15, "Sinistre déjà déclaré auparavant");
 
-    // Date de prise de vue de la photo, si l'appareil l'a enregistrée
+    // la date où la photo a été prise, si le téléphone l'a gardée
     if ($d["date_photo"] && abs(strtotime(substr($d["date_photo"], 0, 10)) - strtotime($d["date_sinistre"])) > 86400)
         $score += $ajouter(15, "Photo prise à une autre date que le sinistre");
 
@@ -41,7 +38,7 @@ function evaluerSinistre(array $d): array
     return ["score" => $score, "statut" => $statut, "raisons" => $raisons];
 }
 
-// Date de prise de vue d'une photo JPEG, ou null
+// rend la date d'une photo JPEG, ou null si on ne la trouve pas
 function datePhoto(string $chemin, string $type): ?string
 {
     if (!in_array($type, ["jpg", "jpeg"], true) || !function_exists("exif_read_data"))

@@ -1,13 +1,12 @@
 <?php
-//  public/logout.php — Déconnexion de l'utilisateur
+// Ce code permet de se déconnecter
 session_start();
 
-// Supprime toutes les variables de session
+// on vide la session
 session_unset();
 
-// Détruit la session côté serveur
+// puis on la supprime sur le serveur
 session_destroy();
 
-// Redirige vers la page de connexion
 header('Location: connexion.php');
 exit;

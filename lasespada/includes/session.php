@@ -1,27 +1,24 @@
 <?php
-// ══════════════════════════════════════════════════════
-//  includes/session.php — Vérification session
-// ══════════════════════════════════════════════════════
+// Ce code permet de savoir qui est connecté et ce qu'il a le droit de voir
 
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params(["httponly" => true, "samesite" => "Lax", "secure" => !empty($_SERVER["HTTPS"])]);
     session_start();
 }
 
-// Vérifie si l'utilisateur est connecté
 function isConnected(): bool
 {
     return isset($_SESSION["user_id"]);
 }
 
-// Vérifie si l'utilisateur est admin (agent ou super_admin)
+// un agent ou un super_admin
 function isAdmin(): bool
 {
     return isset($_SESSION["role"]) &&
         in_array($_SESSION["role"], ["agent", "super_admin", "admin"]);
 }
 
-// Redirige si non connecté
+// pas connecté : retour à la page de connexion
 function requireLogin(): void
 {
     if (!isConnected()) {
@@ -30,7 +27,7 @@ function requireLogin(): void
     }
 }
 
-// Redirige si non admin
+// pas administrateur : il n'entre pas
 function requireAdmin(): void
 {
     if (!isAdmin()) {
@@ -39,7 +36,7 @@ function requireAdmin(): void
     }
 }
 
-// Réservé aux assurés : l'identifiant d'un admin n'est pas celui d'un assuré
+// réservé aux assurés, car l'identifiant d'un admin ne correspond à aucun assuré
 function requireUser(): void
 {
     requireLogin();
@@ -49,7 +46,7 @@ function requireUser(): void
     }
 }
 
-// Jeton contre les formulaires envoyés depuis un autre site (CSRF)
+// ce jeton empêche un autre site d'envoyer nos formulaires à la place de la personne (CSRF)
 function csrfJeton(): string
 {
     return $_SESSION["csrf"] ??= bin2hex(random_bytes(32));

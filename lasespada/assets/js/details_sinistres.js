@@ -1,9 +1,6 @@
 
 
-/* Exemple futur :
-- envoyer validation vers PHP
-- update base de données
-*/
+/* plus tard : envoyer la validation au PHP et mettre la base à jour */
 
 document.querySelector(".btn-validate").addEventListener("click", () => {
     alert("Sinistre validé (à connecter à la BDD)");

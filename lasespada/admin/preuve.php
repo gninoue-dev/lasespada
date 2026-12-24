@@ -1,5 +1,6 @@
 <?php
-// Affiche une preuve. Le dossier uploads n'est pas accessible directement.
+/* Ce code permet à l'administrateur de voir une preuve.
+   On ne peut pas ouvrir le dossier uploads directement, du coup tout passe par ici. */
 require_once "../includes/session.php";
 require_once "../config/database.php";
 requireAdmin();

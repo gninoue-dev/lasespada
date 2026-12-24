@@ -10,7 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (!empty($email) && !empty($password)) {
 
-        // ── 1. Cherche d'abord dans les ADMINISTRATEURS ──
+        // on regarde d'abord si c'est un administrateur
         $stmt = $pdo->prepare("
             SELECT id, nom, email, mot_de_passe, role
             FROM administrateurs
@@ -31,7 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             exit;
         }
 
-        // ── 2. Sinon cherche dans les UTILISATEURS ──
+        // sinon on cherche dans les assurés
         $stmt2 = $pdo->prepare("
             SELECT id, nom, prenom, email, mot_de_passe, statut
             FROM utilisateurs
@@ -42,7 +42,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         if ($user && password_verify($password, $user["mot_de_passe"])) {
 
-            // Bloque si compte frauduleux
+            // un compte marqué frauduleux ne peut plus se connecter
             if ($user["statut"] === "frauduleux") {
                 $error = "Votre compte a été suspendu. Contactez l'administration.";
             } else {

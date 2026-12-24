@@ -1,17 +1,15 @@
-/* ============================================
-   ANIMATIONS COMMUNES À TOUTES LES PAGES
-   Chargé après la feuille de chaque page. Ne change aucune mise en page :
-   seulement des entrées en douceur et des effets de survol.
-   ============================================ */
+/* Les animations de toutes les pages.
+   Ce fichier est chargé après le style de chaque page et ne déplace rien,
+   il ajoute juste des entrées en douceur et des effets quand on passe la souris. */
 
-/* Passage d'une page à l'autre : fondu glissé (navigateurs récents) */
+/* d'une page à l'autre, le contenu glisse (les vieux navigateurs changent juste de page) */
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: lsSortie .2s ease-in both; }
 ::view-transition-new(root) { animation: lsEntree .38s cubic-bezier(.22,.9,.32,1) both; }
 @keyframes lsSortie { to { opacity: 0; transform: translateY(-10px); } }
 @keyframes lsEntree { from { opacity: 0; transform: translateY(16px); } }
 
-/* Entrées en cascade */
+/* les blocs arrivent l'un après l'autre */
 .hero, .header, .topbar, .title-box, .filters, .alert, .panel, .table-wrapper, .empty-state, form {
   animation: lsArrivee .5s cubic-bezier(.22,.9,.32,1) backwards;
 }
@@ -38,7 +36,7 @@
 .insights > *:nth-child(6) { animation-delay: 0.45s; }
 @keyframes lsArrivee { from { opacity: 0; transform: translateY(18px); } }
 
-/* Lignes de tableau qui arrivent l'une après l'autre */
+/* pareil pour les lignes des tableaux */
 tbody tr { animation: lsLigne .35s ease-out backwards; }
 tbody tr:nth-child(2) { animation-delay: 0.18s; }
 tbody tr:nth-child(3) { animation-delay: 0.22s; }
@@ -53,12 +51,12 @@ tbody tr:nth-child(11) { animation-delay: 0.50s; }
 tbody tr:nth-child(12) { animation-delay: 0.54s; }
 @keyframes lsLigne { from { opacity: 0; transform: translateX(-10px); } }
 
-/* Survol et clic */
+/* quand on passe la souris ou qu'on clique */
 .card, .client-card { transition: transform .25s cubic-bezier(.22,.9,.32,1), box-shadow .25s; }
 .card:hover, .client-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -16px rgba(0,0,0,.35); }
 .btn:active, .btn_submit:active, .btn-primary:active, .filter-btn:active { transform: scale(.97); }
 
-/* Dossiers en attente : la pastille respire pour attirer l'œil */
+/* les dossiers en attente pulsent un peu pour qu'on les remarque */
 .badge.pending, .pending.badge, .chip.pending { animation: lsAttente 1.8s ease-in-out infinite; }
 @keyframes lsAttente { 50% { box-shadow: 0 0 0 4px rgba(239,159,39,.22); } }
 

@@ -1,6 +1,5 @@
-// ✅ Serotonyn — JS (CodePen)
-// Demo data + rendu KPI + sparklines + export CSV
-// Branche tes vraies datas en remplaçant `getMockData()`.
+/* Le tableau de bord, parti du modèle Serotonyn (CodePen).
+   Les chiffres sont inventés pour la démo : pour mettre les vrais, il faut remplacer `getMockData()`. */
 
 const fmtPct = (n) => `${Math.round(n)}%`;
 const fmtInt = (n) => `${Math.round(n).toLocaleString("fr-FR")}`;
@@ -91,21 +90,21 @@ function getMockSeries(len=12, base=50, volatility=10){
 }
 
 function getMockData(periodDays){
-  // Simule des données cohérentes entre elles
-  const activation = 52 + Math.random()*25; // %
+  // des chiffres au hasard, mais qui restent logiques entre eux
+  const activation = 52 + Math.random()*25; // en %
   const j30 = 28 + Math.random()*30;
   const j90 = Math.max(8, j30 - (8 + Math.random()*15));
 
   const routinesStable = 30 + Math.random()*35;
 
-  const tStab = 3.2 + Math.random()*2.8; // weeks
+  const tStab = 3.2 + Math.random()*2.8; // en semaines
 
-  const wbScore = -0.6 + Math.random()*1.6; // trend
+  const wbScore = -0.6 + Math.random()*1.6; // l'évolution
   const wbLabel = wbScore > 0.4 ? "En amélioration" : (wbScore < -0.2 ? "Sous tension" : "Plutôt stable");
 
   const recovery = 35 + Math.random()*35;
 
-  const steps = Math.round((periodDays/30) * (700 + Math.random()*1100)); // “jours d’action” agrégés
+  const steps = Math.round((periodDays/30) * (700 + Math.random()*1100)); // le total des jours d'action
 
   return {
     org: "Entreprise X",
@@ -123,7 +122,7 @@ function getMockData(periodDays){
       activation: getMockSeries(12, activation, 6),
       active_30_90: getMockSeries(12, j30, 7),
       routines_stable_plus: getMockSeries(12, routinesStable, 8),
-      time_to_stabilize: getMockSeries(12, 100 - (tStab*10), 5), // inversé visuellement
+      time_to_stabilize: getMockSeries(12, 100 - (tStab*10), 5), // ici, plus c'est bas mieux c'est, du coup on inverse
       wellbeing_trend: getMockSeries(12, 55 + wbScore*10, 5),
       recovery_rate: getMockSeries(12, recovery, 9),
       small_steps: getMockSeries(12, 60, 12)
@@ -148,7 +147,7 @@ function sparklineSVG(points){
     d += ` L ${xs[i].toFixed(2)} ${ys[i].toFixed(2)}`;
   }
 
-  // Area (soft)
+  // le fond léger sous la courbe
   const area = `${d} L ${w-pad} ${h-pad} L ${pad} ${h-pad} Z`;
 
   return `
@@ -176,10 +175,10 @@ function render(data){
     const v = data.values[k.id];
     const s = data.series[k.id] || getMockSeries();
 
-    // delta = last - mean (quick trend)
+    // on compare la dernière valeur à la moyenne, ça donne vite la tendance
     const last = s[s.length-1];
     const mean = s.reduce((a,b)=>a+b,0) / s.length;
-    const delta = (last - mean) / 10; // scaled to keep readable
+    const delta = (last - mean) / 10; // on réduit pour que ça reste lisible
 
     const value = k.valueFmt(v);
     const card = document.createElement("div");
@@ -207,7 +206,7 @@ function render(data){
     grid.appendChild(card);
   });
 
-  // Insights (3 phrases pour “comprendre tout de suite”)
+  // 3 phrases pour comprendre tout de suite
   const insights = [];
   const act = data.values.activation;
   const cont = data.values.active_30_90;
@@ -240,7 +239,7 @@ function render(data){
   const ul = document.getElementById("insights");
   ul.innerHTML = insights.map(x => `<li>${x}</li>`).join("");
 
-  // Definitions
+  // l'explication de chaque chiffre
   const defs = document.getElementById("defs");
   defs.innerHTML = kpis.map(k => `
     <div class="def">
@@ -278,7 +277,7 @@ function exportCSV(data){
   URL.revokeObjectURL(url);
 }
 
-// init
+// au chargement de la page
 let state = getMockData(30);
 render(state);
 
@@ -289,7 +288,7 @@ document.getElementById("period").addEventListener("change", (e) => {
 });
 
 document.getElementById("population").addEventListener("change", () => {
-  // Démo: on re-randomise. En prod: filtre dataset
+  // pour la démo on tire de nouveaux chiffres au hasard
   state = getMockData(state.periodDays);
   render(state);
 });

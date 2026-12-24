@@ -1,6 +1,6 @@
 
 
-/* ===== RECHERCHE ===== */
+/* la recherche */
 document.getElementById("search").addEventListener("input", function(){
 
     let value = this.value.toLowerCase();
@@ -15,7 +15,7 @@ document.getElementById("search").addEventListener("input", function(){
 
 });
 
-/* ===== FILTRES ===== */
+/* les filtres */
 document.querySelectorAll(".filter").forEach(btn => {
 
     btn.addEventListener("click", () => {
@@ -39,7 +39,7 @@ document.querySelectorAll(".filter").forEach(btn => {
 
 });
 
-/* ===== REDIRECTION DETAIL ===== */
+/* ouvrir le détail d'un dossier */
 function goDetail(id){
     window.location.href = "detail_sinistres.php?id=" + id;
 }

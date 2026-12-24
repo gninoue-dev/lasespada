@@ -1,18 +1,17 @@
 
 
-/* ===== GLOBAL ===== */
+/* la base de la page */
 body {
     font-family: Arial, sans-serif;
     background: #f3f4f6;
     margin: 0;
 }
 
-/* ===== CONTAINER ===== */
 .container {
     padding: 30px;
 }
 
-/* ===== HEADER ===== */
+/* le haut de la page */
 .header {
     display: flex;
     justify-content: space-between;
@@ -41,7 +40,6 @@ body {
     width: 220px;
 }
 
-/* ===== BUTTON ===== */
 .btn {
     background: #2563eb;
     color: white;
@@ -56,7 +54,7 @@ body {
     background: #1d4ed8;
 }
 
-/* ===== STATS ===== */
+/* les chiffres */
 .stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -76,7 +74,7 @@ body {
     font-weight: bold;
 }
 
-/* ===== TABLE ===== */
+/* le tableau */
 .table-box {
     background: white;
     border-radius: 12px;
@@ -104,7 +102,7 @@ tr:hover {
     background: #f9fafb;
 }
 
-/* ===== BADGES ===== */
+/* les étiquettes de couleur */
 .badge {
     padding: 5px 10px;
     border-radius: 999px;
@@ -127,7 +125,7 @@ tr:hover {
     color: #991b1b;
 }
 
-/* ===== BUTTON ACTION ===== */
+/* le bouton pour ouvrir un dossier */
 .view-btn {
     background: #111827;
     color: white;
@@ -141,7 +139,7 @@ tr:hover {
     background: #374151;
 }
 
-/* ===== FILTERS ===== */
+/* les filtres */
 .filters {
     display: flex;
     gap: 10px;
@@ -162,7 +160,7 @@ tr:hover {
 }
 
 
-/* Centre la page (Tailwind annulait la marge) */
+/* Tailwind enlevait la marge, du coup la page n'était plus au centre */
 body .container { margin-left: auto; margin-right: auto; }
 .value { overflow-wrap: anywhere; }
 .table-box { overflow-x: auto; }

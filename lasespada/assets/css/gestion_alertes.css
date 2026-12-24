@@ -8,7 +8,7 @@ body {
     padding: 30px;
 }
 
-/* HEADER */
+/* le haut de la page */
 .header {
     display: flex;
     justify-content: space-between;
@@ -36,7 +36,7 @@ body {
     color: white;
 }
 
-/* STATS */
+/* les chiffres */
 .stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -56,7 +56,7 @@ body {
     font-weight: bold;
 }
 
-/* ALERT */
+/* la liste des alertes */
 .alert-list {
     display: flex;
     flex-direction: column;
@@ -74,7 +74,7 @@ body {
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
 }
 
-/* TYPES */
+/* une couleur par niveau d'alerte */
 .critical {
     border-left-color: #dc2626;
 }
@@ -91,7 +91,7 @@ body {
     font-size: 14px;
 }
 
-/* BUTTONS */
+/* les boutons */
 .btn {
     padding: 6px 10px;
     border: none;
@@ -115,7 +115,7 @@ body {
     color: white;
 }
 
-/* Centre la page (Tailwind annulait la marge) */
+/* Tailwind enlevait la marge, du coup la page n'était plus au centre */
 body .container { margin-left: auto; margin-right: auto; }
 .value { overflow-wrap: anywhere; }
 .table-box { overflow-x: auto; }

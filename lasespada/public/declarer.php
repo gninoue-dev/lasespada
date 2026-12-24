@@ -1,30 +1,24 @@
 <?php
-// ══════════════════════════════════════════════════════
-//  public/declarer.php — Déclaration de sinistre
-// ══════════════════════════════════════════════════════
+// Ce code permet à un assuré de déclarer un sinistre avec ses preuves
 
 require_once "../includes/session.php";
 require_once "../config/database.php";
 require_once "../includes/functions.php";
 require_once "../scoring/scoring.php";
 
-// Redirige si non connecté
 requireUser();
 
-// Récupère l'utilisateur connecté
 $utilisateur_id = $_SESSION["user_id"];
 
 $erreurs = [];
 $message = "";
 $type_message = "";
 
-// ══════════════════════════════════════════════════════
-//  TRAITEMENT DU FORMULAIRE
-// ══════════════════════════════════════════════════════
+// Quand le formulaire est envoyé
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
   csrfVerifier();
 
-  // --- 1. Récupération & nettoyage ---
+  // on récupère ce qui a été tapé
   $type_sinistre = trim($_POST["type_sinistre"] ?? "");
   $localisation = trim($_POST["localisation"] ?? "");
   $date_sinistre = trim($_POST["date_sinistre"] ?? "");
@@ -34,7 +28,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $description = trim($_POST["description"] ?? "");
   $temoins = trim($_POST["temoins"] ?? "");
 
-  // --- 2. Validation ---
+  // on vérifie tout avant d'enregistrer
   if (empty($type_sinistre))
     $erreurs[] = "Veuillez décrire ce qui vous est arrivé.";
   if (empty($localisation))
@@ -48,24 +42,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   if (empty($description))
     $erreurs[] = "La description des faits est obligatoire.";
 
-  // Vérif : date sinistre pas dans le futur
+  // un sinistre ne peut pas arriver dans le futur
   if (!empty($date_sinistre) && strtotime($date_sinistre) > time()) {
     $erreurs[] = "La date de l'accident ne peut pas être dans le futur.";
   }
 
-  // Vérif : date déclaration >= date sinistre
+  // on ne peut pas déclarer un sinistre avant qu'il arrive
   if (!empty($date_sinistre) && !empty($date_declaration)) {
     if (strtotime($date_declaration) < strtotime($date_sinistre)) {
       $erreurs[] = "La date de déclaration ne peut pas être avant la date de l'accident.";
     }
   }
 
-  // Montant (optionnel mais doit être positif si renseigné)
+  // le montant n'est pas obligatoire, mais s'il est là il doit être positif
   if (!empty($montant_estime) && (!is_numeric($montant_estime) || $montant_estime < 0)) {
     $erreurs[] = "Le montant doit être un nombre positif.";
   }
 
-  // --- 3. Upload fichiers ---
+  // les fichiers
   $dossier_upload = "../uploads/sinistres/";
   $extensions_autorisees = ["jpg", "jpeg", "png", "pdf", "mp4", "mov", "doc", "docx"];
 
@@ -73,7 +67,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     mkdir($dossier_upload, 0755, true);
   }
 
-  // Fonction upload
+  // vérifie un fichier puis le range dans le bon dossier
   function uploadFichier(array $fichier, string $dossier, array $ext_ok): array
   {
     if ($fichier["error"] !== UPLOAD_ERR_OK || empty($fichier["name"])) {
@@ -112,7 +106,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     return ["succes" => true, "chemin" => $chemin, "nom" => $nom_unique, "type" => $ext];
   }
 
-  // Upload preuve (obligatoire)
+  // la preuve est obligatoire
   $preuve = ["succes" => false, "chemin" => "", "nom" => "", "type" => ""];
   $rapport = ["succes" => false, "chemin" => "", "nom" => "", "type" => ""];
 
@@ -125,15 +119,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $erreurs[] = "Veuillez envoyer une preuve (photo, vidéo ou document).";
   }
 
-  // Upload rapport de police (optionnel)
+  // le rapport de police ne l'est pas
   if (!empty($_FILES["rapport_police"]["name"])) {
     $rapport = uploadFichier($_FILES["rapport_police"], $dossier_upload, $extensions_autorisees);
-    // Non bloquant — champ optionnel
+    // du coup s'il pose problème on continue
   }
 
-  // ══════════════════════════════════════════════════════
-  //  CALCUL DU SCORE DE FRAUDE
-  // ══════════════════════════════════════════════════════
+  // On calcule le score de fraude
   if (empty($erreurs)) {
 
     $ip_actuelle = getIP();
@@ -156,13 +148,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $score = $evaluation["score"];
     $statut = $evaluation["statut"];
 
-    // ══════════════════════════════════════════════════════
-    //  INSERTION EN BASE
-    // ══════════════════════════════════════════════════════
+    // On enregistre dans la base
     try {
       $pdo->beginTransaction();
 
-      // 1. Sinistre
+      // d'abord le sinistre
       $stmt = $pdo->prepare("
                 INSERT INTO sinistres
                     (utilisateur_id, type_sinistre, date_sinistre, date_declaration,
@@ -184,7 +174,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       ]);
       $sinistre_id = $pdo->lastInsertId();
 
-      // 2. Preuves
+      // puis les preuves
       $sql_preuve = "INSERT INTO preuves (sinistre_id, nom_fichier, chemin_fichier, type_fichier, date_exif)
                            VALUES (:sinistre_id, :nom, :chemin, :type, :exif)";
 
@@ -207,11 +197,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         ]);
       }
 
-      // 3. Mise à jour score & IP utilisateur
+      // on met à jour le score et l'adresse IP de l'assuré
       $pdo->prepare("UPDATE utilisateurs SET score_global = LEAST(100, GREATEST(score_global, ?)), adresse_ip = ? WHERE id = ?")
         ->execute([$score, $ip_actuelle, $utilisateur_id]);
 
-      // 4. Mise à jour statut utilisateur
+      // et son statut
       if ($score >= 70) {
         $pdo->prepare("UPDATE utilisateurs SET statut = 'frauduleux' WHERE id = ?")
           ->execute([$utilisateur_id]);
@@ -220,7 +210,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
           ->execute([$utilisateur_id]);
       }
 
-      // 5. Alerte si score >= 40
+      // à partir de 40 on prévient les administrateurs
       if ($score >= 40) {
         $type_alerte = $score >= 70 ? "fraude_probable" : "score_eleve";
         $msg_alerte = "Sinistre #$sinistre_id — score de fraude : $score. Statut : $statut.";

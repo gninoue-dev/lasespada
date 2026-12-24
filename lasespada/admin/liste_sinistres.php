@@ -4,7 +4,7 @@ require_once "../includes/functions.php";
 require_once "../config/database.php";
 requireAdmin();
 
-// Filtre statut
+// le statut choisi dans la liste, sinon on montre tout
 $filtre = $_GET["filtre"] ?? "all";
 
 $filtresSQL = [
@@ -24,7 +24,7 @@ $sinistres = $pdo->query("
     ORDER BY s.id DESC
 ")->fetchAll();
 
-// Stats
+// combien de dossiers dans chaque statut
 $total     = $pdo->query("SELECT COUNT(*) FROM sinistres")->fetchColumn();
 $attente   = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE decision = 'en_attente'")->fetchColumn();
 $valides   = $pdo->query("SELECT COUNT(*) FROM sinistres WHERE decision = 'validé'")->fetchColumn();

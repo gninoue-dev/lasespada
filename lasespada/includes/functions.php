@@ -1,9 +1,7 @@
 <?php
-// ══════════════════════════════════════════════════════
-//  includes/functions.php — Fonctions utilitaires
-// ══════════════════════════════════════════════════════
+// Les petites fonctions qu'on réutilise sur plusieurs pages
 
-// Retourne le badge HTML selon le statut
+// l'étiquette de couleur du statut
 function badgeStatut(string $statut): string {
     return match($statut) {
         'validé'      => '<span style="color:#16a34a;font-weight:bold">Validé</span>',
@@ -13,7 +11,7 @@ function badgeStatut(string $statut): string {
     };
 }
 
-// Retourne le badge HTML selon le niveau de fraude
+// l'étiquette de couleur du niveau de fraude
 function badgeNiveau(string $niveau): string {
     return match($niveau) {
         'normal'          => '<span style="color:#16a34a">Normal</span>',
@@ -24,17 +22,17 @@ function badgeNiveau(string $niveau): string {
     };
 }
 
-// Formate un montant
+// écrit un montant avec des espaces pour qu'on le lise bien
 function formatMontant(float $montant): string {
     return number_format($montant, 0, ',', ' ') . ' FCFA';
 }
 
-// Nettoie une entrée utilisateur
+// nettoie ce que la personne a tapé avant de l'afficher
 function clean(string $val): string {
     return htmlspecialchars(trim($val));
 }
 
-// Adresse IP de la connexion. X-Forwarded-For est ignoré : l'utilisateur peut l'inventer.
+// l'adresse IP de la personne. On n'utilise pas X-Forwarded-For, parce que n'importe qui peut l'inventer
 function getIP(): string {
     return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 }
